@@ -62,3 +62,41 @@ story["professor_office"] = {
         "2": "security_office"
     }
 }
+
+# Path 2: Computer lab
+
+story["computer_lab"] = {
+    "description": (
+        "You enter the computer lab and find an IT technician. "
+        "She explains that a system failure caused the lockdown. "
+        "You need to solve a password puzzle to restore the security system."
+    ),
+
+    "choices": {
+        "1": "Attempt the password puzzle",
+        "2": "Return to the library"
+    },
+
+    "next_scene": {
+        "1": "password_challenge",
+        "2": "library"
+    }
+}
+
+story["password_challenge"] = {
+    "description": (
+        "You sit in front of the computer. "
+        "The screen asks for a password to restore the system. "
+        "The technician offers to give you a clue."
+    ),
+
+    "choices": {
+        "1": "Ask for a clue and attempt the puzzle",
+        "2": "Return to the computer lab"
+    },
+
+    "next_scene": {
+        "1": "system_recovery",
+        "2": "computer_lab"
+    }
+}
