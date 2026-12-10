@@ -227,3 +227,48 @@ story["ending_trapped"] = {
     "choices": {},
     "next_scene": {}
 }
+
+# Branching logic based on items and challenge results
+
+def get_next_scene(current_scene, choice, inventory, flags):
+    choice = str(choice)
+
+    # Check if the choice is valid
+    if choice not in story[current_scene]["next_scene"]:
+        return current_scene
+
+    # Check if the player has a keycard
+    if current_scene == "emergency_exit" and choice == "1":
+        if "keycard" not in inventory:
+            print("You need a keycard to unlock the door.")
+            return current_scene
+
+    # Check if the password challenge was completed
+    if current_scene == "password_challenge" and choice == "1":
+        if not flags.get("password_solved", False):
+            print("You must solve the password puzzle first.")
+            return current_scene
+
+    # Check if the player has a flashlight
+    if current_scene == "underground_tunnel" and choice == "1":
+        if "flashlight" not in inventory:
+            print("You need a flashlight to enter the tunnel.")
+            return current_scene
+
+    # Check if the navigation challenge was completed
+    if current_scene == "tunnel_challenge" and choice == "1":
+        if not flags.get("navigation_solved", False):
+            print("You have not found the correct direction.")
+            return current_scene
+
+    return story[current_scene]["next_scene"][choice]
+
+
+# Check if the player has reached an ending
+
+def is_ending(current_scene):
+    return current_scene in [
+        "ending_escape",
+        "ending_hero",
+        "ending_trapped"
+    ]
