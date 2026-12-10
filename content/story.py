@@ -138,3 +138,92 @@ story["tunnel_challenge"] = {
         "2": "underground_tunnel"
     }
 }
+
+# Final scenes
+
+story["emergency_exit"] = {
+    "description": (
+        "You reach the emergency exit. "
+        "The door requires a keycard to unlock."
+    ),
+
+    "choices": {
+        "1": "Use the keycard",
+        "2": "Return to the professor's office"
+    },
+
+    "next_scene": {
+        "1": "ending_escape",
+        "2": "professor_office"
+    }
+}
+
+story["system_recovery"] = {
+    "description": (
+        "You reach the security system recovery screen. "
+        "Restoring the system could unlock the campus doors "
+        "and help everyone escape."
+    ),
+
+    "choices": {
+        "1": "Restore the security system",
+        "2": "Return to the computer lab"
+    },
+
+    "next_scene": {
+        "1": "ending_hero",
+        "2": "computer_lab"
+    }
+}
+
+story["tunnel_escape"] = {
+    "description": (
+        "You reach the end of the underground tunnel. "
+        "The exit appears to be blocked."
+    ),
+
+    "choices": {
+        "1": "Continue searching for an exit",
+        "2": "Stay and wait for help"
+    },
+
+    "next_scene": {
+        "1": "ending_escape",
+        "2": "ending_trapped"
+    }
+}
+
+# Ending 1: Successful escape
+
+story["ending_escape"] = {
+    "description": (
+        "Congratulations! You successfully escaped the university. "
+        "You are finally safe outside."
+    ),
+    "choices": {},
+    "next_scene": {}
+}
+
+# Ending 2: Campus hero
+
+story["ending_hero"] = {
+    "description": (
+        "You successfully restored the security system. "
+        "The campus doors unlock and everyone escapes safely. "
+        "You are the hero of the university!"
+    ),
+    "choices": {},
+    "next_scene": {}
+}
+
+# Ending 3: Trapped inside
+
+story["ending_trapped"] = {
+    "description": (
+        "You are unable to find a way out. "
+        "You decide to wait for help until morning. "
+        "Unfortunately, your escape mission has failed."
+    ),
+    "choices": {},
+    "next_scene": {}
+}
