@@ -4,12 +4,6 @@ from engine.state import GameState
 
 
 class GameEngine:
-    """
-    Runs the game and connects the different parts of the program.
-
-    Story events, NPC interactions, inventory, challenges, and saving/loading
-    can be connected to this class by the teammates working on those features.
-    """
 
     def __init__(self):
         self.state = GameState()
