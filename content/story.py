@@ -100,3 +100,41 @@ story["password_challenge"] = {
         "2": "computer_lab"
     }
 }
+
+# Path 3: Underground tunnel
+
+story["underground_tunnel"] = {
+    "description": (
+        "You discover a hidden entrance beneath the university. "
+        "A janitor is standing near the entrance. "
+        "He warns you that the tunnel is dark and difficult to navigate."
+    ),
+
+    "choices": {
+        "1": "Ask the janitor for help",
+        "2": "Return to the library"
+    },
+
+    "next_scene": {
+        "1": "tunnel_challenge",
+        "2": "library"
+    }
+}
+
+story["tunnel_challenge"] = {
+    "description": (
+        "You enter the dark tunnel with a flashlight. "
+        "You reach a point where the tunnel splits into two directions. "
+        "You must find the correct way out."
+    ),
+
+    "choices": {
+        "1": "Attempt the navigation challenge",
+        "2": "Return to the tunnel entrance"
+    },
+
+    "next_scene": {
+        "1": "tunnel_escape",
+        "2": "underground_tunnel"
+    }
+}
