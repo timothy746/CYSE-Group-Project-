@@ -1,0 +1,49 @@
+# Escape the University
+# NPC interactions
+
+def talk_to_guard(choice):
+    print("Guard: The security system is down.")
+
+    if choice == "1":
+        print("The professor has a spare keycard.")
+        return True
+    else:
+        print("Stay safe and be careful.")
+        return False
+
+
+def talk_to_professor(choice, inventory):
+    print("Professor: I can help you escape.")
+
+    if choice == "1":
+        if "keycard" not in inventory:
+            inventory.append("keycard")
+            print("You received a keycard!")
+        return True
+    else:
+        print("Come back if you need help.")
+        return False
+
+
+def talk_to_technician(choice):
+    print("Technician: We need to restore the security system.")
+
+    if choice == "1":
+        print("I can help you with the password puzzle.")
+        return True
+    else:
+        print("Let me know when you are ready.")
+        return False
+
+
+def talk_to_janitor(choice, inventory):
+    print("Janitor: The underground tunnel is very dark.")
+
+    if choice == "1":
+        if "flashlight" not in inventory:
+            inventory.append("flashlight")
+            print("You received a flashlight!")
+        return True
+    else:
+        print("Be careful if you decide to enter.")
+        return False
