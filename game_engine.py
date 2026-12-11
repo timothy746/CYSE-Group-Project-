@@ -15,7 +15,8 @@ class GameEngine:
 
     def __init__(self, loaded_data=None):
         self.state = GameState()
-        self.save_file = "savegame.txt"
+        self.save_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"savegame.txt"
+)
 
         if loaded_data is not None:
             self.state.from_dict(loaded_data)
@@ -23,7 +24,7 @@ class GameEngine:
     # Game Initialization
 
     def run(self):
-        """Starts and maintains the main game loop."""
+        #Starts and maintains the main game loop.
 
         print("\n=============================")
         print("    ESCAPE THE UNIVERSITY")
@@ -45,12 +46,12 @@ class GameEngine:
             print(scene["description"])
             print("-----------------------------")
 
-            # Checks whether the player reached an ending.
+            # Check whether the player reached an ending.
             if is_ending(current_scene):
                 self.state.finish(scene["description"])
                 break
 
-            # Displays available choices.
+            # Display available choices.
             for choice, description in scene["choices"].items():
                 print(f"{choice}. {description}")
 
@@ -58,7 +59,7 @@ class GameEngine:
 
             player_choice = input("\nEnter your choice: ").strip().lower()
 
-            # Handles additional game commands.
+            # Handle additional game commands.
             if player_choice == "inventory":
                 self.show_inventory()
                 continue
@@ -75,29 +76,33 @@ class GameEngine:
                 self.state.finish("You left the game before finding an exit.")
                 break
 
-            # Validates the story choice.
+            # Validate the story choice.
             if player_choice not in scene["choices"]:
                 print("Invalid choice. Please try again.")
                 continue
 
-            # Handles NPC interactions.
-            handle_story_interaction(
-                current_scene,
-                player_choice,
-                self.state.inventory
-            )
+            # Handle NPC interactions.
+            # Handle NPC interactions separately from story choices.
+            if current_scene in [
+                "library",
+                "security_office",
+                "professor_office",
+                "computer_lab",
+                "underground_tunnel"
+            ]:
+                self.handle_npc_interaction(current_scene)
 
-            # Runs the password challenge.
+            # Run the password challenge.
             if current_scene == "password_challenge":
                 if player_choice == "1":
                     self.password_challenge()
 
-            # Runs the navigation challenge.
+            # Run the navigation challenge.
             elif current_scene == "tunnel_challenge":
                 if player_choice == "1":
                     self.navigation_challenge()
 
-            # Determines the next scene.
+            # Determine the next scene.
             next_scene = get_next_scene(
                 current_scene,
                 player_choice,
@@ -109,8 +114,81 @@ class GameEngine:
 
         self.show_ending()
 
+
+    # NPC Interactions
+
+    def handle_npc_interaction(self, current_scene):
+        #Allows the player to choose whether to interact with an NPC.
+
+        print("\nWould you like to talk to someone in the room you are currently in?")
+        print("1. Yes")
+        print("2. No")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+
+            if current_scene == "library":
+                handle_story_interaction(
+                    current_scene, "1", self.state.inventory
+                )
+
+            elif current_scene == "security_office":
+                print("\n1. Ask about the security system")
+                print("2. Return to exploring")
+
+                npc_choice = input("Enter your choice: ").strip()
+
+                if npc_choice == "1":
+                    handle_story_interaction(
+                        current_scene, "1", self.state.inventory
+                    )
+
+            elif current_scene == "professor_office":
+                print("\n1. Ask the professor for help")
+                print("2. Return to exploring")
+
+                npc_choice = input("Enter your choice: ").strip()
+
+                if npc_choice == "1":
+                    handle_story_interaction(
+                        current_scene, "1", self.state.inventory
+                    )
+
+            elif current_scene == "computer_lab":
+                print("\n1. Ask the technician for help")
+                print("2. Return to exploring")
+
+                npc_choice = input("Enter your choice: ").strip()
+
+                if npc_choice == "1":
+                    handle_story_interaction(
+                        current_scene, "1", self.state.inventory
+                    )
+
+                    # Give the USB drive after talking to the technician.
+                    from content.npcs import collect_usb_drive
+                    collect_usb_drive(self.state.inventory)
+
+            elif current_scene == "underground_tunnel":
+                print("\n1. Ask the janitor for a flashlight")
+                print("2. Return to exploring")
+
+                npc_choice = input("Enter your choice: ").strip()
+
+                if npc_choice == "1":
+                    handle_story_interaction(
+                        current_scene, "1", self.state.inventory
+                    )
+
+        elif choice == "2":
+            print("You decide to continue exploring.")
+
+        else:
+            print("Invalid choice.")
+
     def get_player_name(self):
-        """Gets the player's name."""
+        #Gets the player's name.
 
         name = input("Enter your player name: ").strip()
 
@@ -122,7 +200,7 @@ class GameEngine:
     # Inventory
 
     def show_inventory(self):
-        #Displays the player's collected items.
+        """Displays the player's collected items."""
 
         print("\nYOUR INVENTORY")
 
@@ -133,9 +211,9 @@ class GameEngine:
                 print("- " + item)
 
     # Challenges
-  
+
     def password_challenge(self):
-        """Runs the password puzzle."""
+        #Runs the password puzzle.
 
         print("\nPASSWORD CHALLENGE")
         print("Hint: What is 2 + 2?")
@@ -149,7 +227,7 @@ class GameEngine:
             print("Incorrect password. Try again later.")
 
     def navigation_challenge(self):
-        """Runs the tunnel navigation puzzle."""
+        #Runs the tunnel navigation puzzle.
 
         print("\nNAVIGATION CHALLENGE")
         print("The tunnel splits into two directions.")
@@ -165,7 +243,7 @@ class GameEngine:
     # Saving System
 
     def save_game(self):
-        """Saves the player's progress."""
+        #Saves the player's progress.
 
         try:
             with open(self.save_file, "w") as file:
@@ -193,7 +271,7 @@ class GameEngine:
     # Loading System
 
     def load_data(self):
-        """Loads saved game information."""
+        #Loads saved game information.
 
         try:
             with open(self.save_file, "r") as file:
@@ -254,7 +332,7 @@ class GameEngine:
     # Ending
 
     def show_ending(self):
-        """Displays the game ending."""
+        #Displays the game ending.
 
         print("\n=============================")
         print("          GAME OVER")
