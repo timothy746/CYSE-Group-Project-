@@ -2,8 +2,9 @@
 This will truly be the game of all time
 
 TEAM MEMBERS:
-Timothy Spry, Ruchika Edla: Core Engine + Integration
+
+Timothy Spry & Ruchika Edla: Core Engine + Integration
 Vishrutha Malla: Story + Gameplay Systems
 Hakar Sindi: Challenges + Cybersecurity
 
-MEMBER COUNT: 3
+MEMBER COUNT: 4
