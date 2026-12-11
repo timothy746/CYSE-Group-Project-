@@ -260,7 +260,23 @@ def get_next_scene(current_scene, choice, inventory, flags):
         if not flags.get("navigation_solved", False):
             print("You have not found the correct direction.")
             return current_scene
+    # Check for the USB drive
+    if current_scene == "system_recovery" and choice == "1":
+        if "usb_drive" not in inventory:
+            print("You need a USB drive to restore the system.")
+            return current_scene
 
+    # Check for the campus map
+    if current_scene == "tunnel_challenge" and choice == "1":
+        if "campus_map" not in inventory:
+            print("You need a campus map to navigate the tunnel.")
+            return current_scene
+
+    # Check for the emergency key
+    if current_scene == "tunnel_escape" and choice == "1":
+        if "emergency_key" not in inventory:
+            print("You need an emergency key to unlock the exit.")
+            return current_scene
     return story[current_scene]["next_scene"][choice]
 
 
