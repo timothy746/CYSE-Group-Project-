@@ -288,3 +288,35 @@ def is_ending(current_scene):
         "ending_hero",
         "ending_trapped"
     ]
+
+# Connect NPC interactions to story choices
+
+def handle_story_interaction(current_scene, choice, inventory):
+    from content.npcs import (
+        talk_to_librarian,
+        talk_to_guard,
+        talk_to_professor,
+        talk_to_technician,
+        talk_to_janitor,
+        collect_usb_drive,
+        collect_emergency_key
+    )
+
+    choice = str(choice)
+
+    if current_scene == "library":
+        talk_to_librarian("1", inventory)
+
+    elif current_scene == "security_office":
+        talk_to_guard(choice)
+
+    elif current_scene == "professor_office":
+        talk_to_professor(choice, inventory)
+
+    elif current_scene == "computer_lab":
+        if talk_to_technician(choice):
+            collect_usb_drive(inventory)
+
+    elif current_scene == "underground_tunnel":
+        if talk_to_janitor(choice, inventory):
+            collect_emergency_key(inventory)
