@@ -11,7 +11,7 @@ class GameEngine:
     can be connected to this class by the teammates working on those features.
     """
 
-    def __init__(self):
+    def __init__(self, loaded_data=None):
         self.state = GameState()
 
         # Basic layout for testing the core engine.
@@ -38,13 +38,27 @@ class GameEngine:
                 "connections": ["Computer Lab"],
             },
         }
+        # Access previously loaded data
+        if loaded_data is not None:
+            self.state.player_name = loaded_data.get("player_name", "Player")
 
+            location = loaded_data.get("current_location", "University Library")
+
+            if location in self.locations:
+                self.state.current_location = location
+
+            self.state.visited_locations = loaded_data.get(
+                "visited_locations", [self.state.current_location]
+            )
     def run(self):
         """Starts and maintains the main game loop."""
         print("\n=============================")
         print("    ESCAPE THE UNIVERSITY")
         print("=============================")
-        self.state.player_name = self.get_player_name()
+        if self.state.player_name is not None:
+            self.state.player_name=self.state.player_name
+        else:
+            self.state.player_name = self.get_player_name()
         print(f"\nWelcome, {self.state.player_name}.")
         print("You stayed late to study, but the campus has gone into lockdown.")
         print("Find a way to leave the university.\n")
