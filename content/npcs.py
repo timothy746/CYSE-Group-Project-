@@ -47,3 +47,15 @@ def talk_to_janitor(choice, inventory):
     else:
         print("Be careful if you decide to enter.")
         return False
+
+def talk_to_librarian(choice, inventory):
+    print("Librarian: I found a campus map.")
+
+    if choice == "1":
+        if "campus_map" not in inventory:
+            inventory.append("campus_map")
+            print("You received a campus map!")
+        return True
+    else:
+        print("Good luck finding your way out.")
+        return False
