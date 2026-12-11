@@ -1,32 +1,51 @@
-"""Stores the current state of the game."""
-
 
 class GameState:
-    """Holds information that the core engine needs while the game runs."""
 
-    def __init__(self, player_name="Player"):
-        self.player_name = player_name
+    def __init__(self):
+        self.player_name = None
         self.current_location = "University Library"
-        self.visited_locations = [self.current_location]
+        self.visited_locations = ["University Library"]
         self.running = True
         self.ending = None
 
-    def move_to(self, location):
-        """Update the player's location and record the visit."""
-        self.current_location = location
+    def to_dict(self):
+        #Converts the current game state into a dictionary.
 
-        if location not in self.visited_locations:
-            self.visited_locations.append(location)
+        return {
+            "player_name": self.player_name,
+            "current_location": self.current_location,
+            "visited_locations": self.visited_locations
+        }
 
-    def finish(self, ending):
-        """Record the ending and stop the main game loop."""
-        self.ending = ending
-        self.running = False
+    def from_dict(self, data):
+        #Restores the game state from saved information.
+
+        self.player_name = data["player_name"]
+        self.current_location = data["current_location"]
+        self.visited_locations = data["visited_locations"]
+
+        self.running = True
+        self.ending = None
 
     def get_status(self):
-        """Return a simple summary of the current game state."""
+        #Returns information about the player's progress.
+
         return (
             f"Player: {self.player_name}\n"
-            f"Current location: {self.current_location}\n"
-            f"Locations visited: {len(self.visited_locations)}"
+            f"Location: {self.current_location}\n"
+            f"Visited: {', '.join(self.visited_locations)}"
         )
+
+    def move_to(self, destination):
+        #Changes the player's current location.
+
+        self.current_location = destination
+
+        if destination not in self.visited_locations:
+            self.visited_locations.append(destination)
+
+    def finish(self, ending):
+        #Ends the current game.
+
+        self.ending = ending
+        self.running = False
