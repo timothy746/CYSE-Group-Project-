@@ -59,3 +59,16 @@ def talk_to_librarian(choice, inventory):
     else:
         print("Good luck finding your way out.")
         return False
+
+# Additional items for escape challenges
+
+def collect_usb_drive(inventory):
+    if "usb_drive" not in inventory:
+        inventory.append("usb_drive")
+        print("You collected a USB drive!")
+
+
+def collect_emergency_key(inventory):
+    if "emergency_key" not in inventory:
+        inventory.append("emergency_key")
+        print("You collected an emergency key!")
