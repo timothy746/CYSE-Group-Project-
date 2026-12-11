@@ -1,3 +1,10 @@
+"""
+Entry point for Escape the University.
+
+Run this file from the project folder:
+    python main.py
+"""
+
 from engine.game_engine import GameEngine
 
 def title_screen():
@@ -34,10 +41,10 @@ def start_game():
     engine.run()
 
 def load_game():
-    print("Loading game...")
+    print("Not sure why you want to come back to the University you're trying to escape..., but okay. Loading game...")
     engine = GameEngine()
-    engine.load_game()
-    print('...loading...game... there is no game')
+    gameLoaded = engine.load_game()
+   
     
 def main():
     title_screen()
@@ -55,6 +62,7 @@ def main():
             print("Aw, man! You don't want to escape the university!? Okayyyy, I guess you can leave. \nBut remember, the university is a trap! You can't escape it! Just kidding, you can leave. Bye!")
             game_running = False
             break
+
 
 if __name__ == '__main__':
     main()
