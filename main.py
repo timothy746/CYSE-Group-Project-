@@ -35,8 +35,8 @@ def start_game():
 
 def load_game():
     print("Loading game...")
-    print("Loading game...")
-    print("Loading game...")
+    engine = GameEngine()
+    engine.load_game()
     print('...loading...game... there is no game')
     
 def main():
