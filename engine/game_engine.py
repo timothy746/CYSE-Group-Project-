@@ -4,6 +4,7 @@
 from pathlib import Path
 
 from engine.state import GameState
+
 from content.story import (
     story,
     get_next_scene,
@@ -12,12 +13,17 @@ from content.story import (
 )
 
 from systems.inventory import show_inventory as display_inventory
-from systems.challenges import computer_lab_override_challenge
+from systems.challenges import (
+    computer_lab_override_challenge,
+    tunnel_security_sweep_challenge
+)
 
 from security.save_load import (
     save_game as secure_save_game,
     load_game as secure_load_game
 )
+
+from security.security import log_event
 
 
 class GameEngine:
@@ -132,11 +138,8 @@ class GameEngine:
                 self.state.flags
             )
 
-            self.state.current_scene = next_scene
-
-            # Keep track of visited scenes.
-            if next_scene not in self.state.visited_locations:
-                self.state.visited_locations.append(next_scene)
+            # Update the current location.
+            self.state.current_location = next_scene
 
         self.show_ending()
 
@@ -228,18 +231,15 @@ class GameEngine:
             print("The password challenge was not completed.")
 
     def navigation_challenge(self):
-        """Runs the tunnel navigation puzzle."""
+        """Runs Hakar's underground tunnel security challenge."""
 
-        print("\nNAVIGATION CHALLENGE")
-        print("The tunnel splits into two directions.")
+        result = tunnel_security_sweep_challenge(self.state)
 
-        answer = input("Choose left or right: ").strip().lower()
-
-        if answer == "left":
-            print("Correct! You found the right direction.")
+        if result["passed"]:
+            print("You successfully passed the tunnel challenge!")
             self.state.flags["navigation_solved"] = True
         else:
-            print("Incorrect direction. Try again later.")
+            print("You did not pass the tunnel challenge.")
 
     # Saving System
 
