@@ -44,7 +44,7 @@ Story:
     -  Professor, Professor's Office: Gives the player a keycard when asked for help.
     -  IT Technician, Computer Lab: Provides information about restoring the security system and helps introduce the password challenge.
     -  Janitor, Underground Tunnel: Gives the player a flashlight and an emergency key to help with the tunnel route.
-  - 5 Items
+  - 6 Items
     - Keycard: Unlocks the emergency exit on the security office path.
     - USB Drive: Required to restore the university's security system.
     - Flashlight: Helps the player navigate the dark underground tunnel.
