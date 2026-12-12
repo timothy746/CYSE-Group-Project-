@@ -1,0 +1,5 @@
+# Files the game creates while playing
+savegame.txt
+savegame.json
+audit_log.txt
+.DS_Store
