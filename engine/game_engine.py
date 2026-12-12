@@ -1,53 +1,45 @@
 
 """Main game loop and integration point for game features."""
 
+from pathlib import Path
+
 from engine.state import GameState
-import os
+
+from content.story import (
+    story,
+    get_next_scene,
+    is_ending,
+    handle_story_interaction
+)
+
+from systems.inventory import show_inventory as display_inventory
+from systems.challenges import (
+    computer_lab_override_challenge,
+    tunnel_security_sweep_challenge
+)
+
+from security.save_load import (
+    save_game as secure_save_game,
+    load_game as secure_load_game
+)
+
+from security.security import log_event
+
 
 class GameEngine:
 
     def __init__(self, loaded_data=None):
         self.state = GameState()
-        self.save_file = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            "savegame.txt"
-        )
-        #Locations
 
-        self.locations = {
-            "University Library": {
-                "description": "You are in the quiet university library.",
-                "connections": ["Student Hallway"],
-            },
-            "Student Hallway": {
-                "description": "The hallway is empty. The campus seems unusually quiet.",
-                "connections": [
-                    "University Library",
-                    "Security Office",
-                    "Computer Lab"
-                ],
-            },
-            "Security Office": {
-                "description": "You are outside the campus security office.",
-                "connections": ["Student Hallway"],
-            },
-            "Computer Lab": {
-                "description": "Rows of computers fill the dark computer lab.",
-                "connections": [
-                    "Student Hallway",
-                    "Underground Tunnel"
-                ],
-            },
-            "Underground Tunnel": {
-                "description": "A narrow tunnel runs beneath the university.",
-                "connections": ["Computer Lab"],
-            },
-        }
+        # Keep the save file in the main project folder.
+        self.save_file = (
+            Path(__file__).resolve().parent.parent / "savegame.json"
+        )
 
         if loaded_data is not None:
             self.state.from_dict(loaded_data)
 
-    # Game initialization
+    # Game Initialization
 
     def run(self):
         """Starts and maintains the main game loop."""
@@ -59,19 +51,153 @@ class GameEngine:
         if not self.state.player_name:
             self.state.player_name = self.get_player_name()
 
-        print(f"\nWelcome, {self.state.player_name}.")
+        print(f"\nWelcome, {self.state.player_name}!")
         print("You stayed late to study, but the campus has gone into lockdown.")
         print("Find a way to leave the university.\n")
 
         while self.state.running:
-            self.show_location()
-            self.show_commands()
 
-            command = input("\nWhat would you like to do? ").strip().lower()
+            current_scene = self.state.current_scene
 
-            self.handle_command(command)
+            # Check whether the scene exists.
+            if current_scene not in story:
+                print("Error: The current story scene does not exist.")
+                self.state.finish("The game could not continue.")
+                break
+
+            scene = story[current_scene]
+
+            # Check for an ending.
+            if is_ending(current_scene):
+                self.state.finish(scene["description"])
+                break
+
+            print("\n-----------------------------")
+            print(scene["description"])
+            print("-----------------------------")
+
+            # Display available story choices.
+            for choice, description in scene["choices"].items():
+                print(f"{choice}. {description}")
+
+            print(
+                "\nOther commands: inventory, status, talk, save, load, quit"
+            )
+
+            player_choice = input("\nEnter your choice: ").strip().lower()
+
+            # Additional game commands.
+
+            if player_choice == "inventory":
+                self.show_inventory()
+                continue
+
+            elif player_choice == "status":
+                print(self.state.get_status())
+                continue
+
+            elif player_choice == "talk":
+                self.handle_npc_interaction(current_scene)
+                continue
+
+            elif player_choice == "save":
+                self.save_game()
+                continue
+
+            elif player_choice == "load":
+                if self.load_saved_state():
+                    print("Your saved progress has been restored.")
+                continue
+
+            elif player_choice == "quit":
+                self.state.finish(
+                    "You left the game before finding an exit."
+                )
+                break
+
+            # Validate the story choice.
+            if player_choice not in scene["choices"]:
+                print("Invalid choice. Please try again.")
+                continue
+
+            # Run the computer lab challenge.
+            if current_scene == "password_challenge":
+                if player_choice == "1":
+                    self.password_challenge()
+
+            # Run the tunnel navigation challenge.
+            elif current_scene == "tunnel_challenge":
+                if player_choice == "1":
+                    self.navigation_challenge()
+
+            # Determine the next scene.
+            next_scene = get_next_scene(
+                current_scene,
+                player_choice,
+                self.state.inventory,
+                self.state.flags
+            )
+
+            # Update the current location.
+            self.state.current_location = next_scene
 
         self.show_ending()
+
+    # NPC Interactions
+
+    def handle_npc_interaction(self, current_scene):
+        """Allows the player to choose how to interact with an NPC."""
+
+        npc_options = {
+            "library": [
+                "Ask the librarian for a campus map",
+                "Leave the conversation"
+            ],
+            "security_office": [
+                "Ask about the security system",
+                "Leave the conversation"
+            ],
+            "professor_office": [
+                "Ask the professor for a keycard",
+                "Leave the conversation"
+            ],
+            "computer_lab": [
+                "Ask the technician for help",
+                "Leave the conversation"
+            ],
+            "underground_tunnel": [
+                "Ask the janitor for a flashlight",
+                "Leave the conversation"
+            ]
+        }
+
+        if current_scene not in npc_options:
+            print("There is nobody available to talk to here.")
+            return
+
+        print("\nYou approach the person in the room.")
+
+        options = npc_options[current_scene]
+
+        for number, description in enumerate(options, start=1):
+            print(f"{number}. {description}")
+
+        npc_choice = input("Enter your choice: ").strip()
+
+        if npc_choice == "1":
+            handle_story_interaction(
+                current_scene,
+                npc_choice,
+                self.state.inventory
+            )
+
+        elif npc_choice == "2":
+            print("You leave the conversation.")
+
+        else:
+            print("Invalid choice. No interaction took place.")
+
+    # Player Information
 
     def get_player_name(self):
         """Gets the player's name."""
@@ -83,199 +209,83 @@ class GameEngine:
 
         return name
 
-    # Location System
+    # Inventory
 
-    def show_location(self):
-        """Displays the current location and available exits."""
+    def show_inventory(self):
+        """Displays the player's collected items."""
 
-        location = self.locations[self.state.current_location]
+        print("\nYOUR INVENTORY")
+        display_inventory(self.state.inventory)
 
-        print(f"\n--- {self.state.current_location} ---")
-        print(location["description"])
-        print("Connected locations:")
+    # Challenges
 
-        for destination in location["connections"]:
-            print(f"- {destination}")
+    def password_challenge(self):
+        """Runs the computer lab password challenge."""
 
-    def move_player(self):
-        """Moves the player to a connected location."""
+        result = computer_lab_override_challenge(self.state)
 
-        current = self.locations[self.state.current_location]
-        choices = current["connections"]
-
-        print("\nWhere would you like to go?")
-
-        for index, destination in enumerate(choices, start=1):
-            print(f"{index}. {destination}")
-
-        choice = input(
-            "Enter a location number (or press Enter to cancel): "
-        ).strip()
-
-        if choice == "":
-            print("Movement cancelled.")
-            return
-
-        if not choice.isdigit():
-            print("Please enter a number from the list.")
-            return
-
-        choice_number = int(choice)
-
-        if choice_number < 1 or choice_number > len(choices):
-            print("That number is not one of the available locations.")
-            return
-
-        destination = choices[choice_number - 1]
-
-        self.state.move_to(destination)
-
-        print(f"You moved to {destination}.")
-
-    # Command System
-
-    def show_commands(self):
-        """Displays the available commands."""
-
-        print("\nCommands: move, status, save, help, quit")
-
-    def handle_command(self, command):
-        """Processes the player's command."""
-
-        if command == "move":
-            self.move_player()
-
-        elif command == "status":
-            print("\n" + self.state.get_status())
-
-        elif command == "save":
-            self.save_game()
-
-        elif command == "help":
-            self.show_help()
-
-        elif command == "quit":
-            self.state.finish(
-                "You left the game before finding an exit."
-            )
-
+        if result["passed"]:
+            print("The computer lab challenge has been completed!")
+            self.state.flags["password_solved"] = True
         else:
-            print(
-                "That command is not recognized. "
-                "Type 'help' to see the commands."
-            )
+            print("The password challenge was not completed.")
 
-    def show_help(self):
-        """Displays instructions for the game."""
+    def navigation_challenge(self):
+        """Runs Hakar's underground tunnel security challenge."""
 
-        print("\nCORE ENGINE HELP")
-        print("move   - Travel to a connected location.")
-        print("status - Display your current game state.")
-        print("save   - Save your current progress.")
-        print("help   - Display this help message.")
-        print("quit   - End the current game session.")
+        result = tunnel_security_sweep_challenge(self.state)
+
+        if result["passed"]:
+            print("You successfully passed the tunnel challenge!")
+            self.state.flags["navigation_solved"] = True
+        else:
+            print("You did not pass the tunnel challenge.")
 
     # Saving System
 
     def save_game(self):
-        """Saves the player's current progress to a text file."""
+        """Saves the current game state."""
 
-        try:
-            with open(self.save_file, "w") as file:
-
-                file.write(self.state.player_name + "\n")
-                file.write(self.state.current_location + "\n")
-
-                file.write(str(len(self.state.visited_locations)) + "\n")
-
-                for location in self.state.visited_locations:
-                    file.write(location + "\n")
-
-            print("\nGame saved successfully!")
-
-        except OSError as e:
-            print("\nUnable to save the game.")
-            print("Error details:", e)
+        if secure_save_game(
+            self.state.to_dict(),
+            self.save_file
+        ):
+            print("Game saved successfully!")
+        else:
+            print("Unable to save the game.")
 
     # Loading System
 
-    def load_data(self):
-        """Reads saved information from the text file."""
+    def load_saved_state(self):
+        """Loads saved game data into the current game."""
 
-        try:
-            with open(self.save_file, "r") as file:
+        loaded_data, message = secure_load_game(self.save_file)
 
-                player_name = file.readline().strip()
-                current_location = file.readline().strip()
-
-                number_of_locations = int(file.readline().strip())
-
-                visited_locations = []
-
-                for i in range(number_of_locations):
-                    location = file.readline().strip()
-                    visited_locations.append(location)
-
-                # Check that all saved locations are valid.
-                if current_location not in self.locations:
-                    print("The saved location is invalid.")
-                    return None
-
-                for location in visited_locations:
-                    if location not in self.locations:
-                        print("The save file contains an invalid location.")
-                        return None
-
-                if current_location not in visited_locations:
-                    print("The save file contains invalid progress.")
-                    return None
-
-                if player_name == "":
-                    print("The saved player name is invalid.")
-                    return None
-
-                return {
-                    "player_name": player_name,
-                    "current_location": current_location,
-                    "visited_locations": visited_locations
-                }
-
-        except FileNotFoundError:
-            print("\nNo saved game was found.")
-            return None
-
-        except (ValueError, IndexError):
-            print("\nThe save file is corrupted or invalid.")
-            return None
-
-        except OSError:
-            print("\nUnable to access the save file.")
-            return None
-
-    def load_game(self):
-        """Loads saved progress and starts the game."""
-
-        loaded_data = self.load_data()
+        print(message)
 
         if loaded_data is None:
-            return
+            return False
 
         self.state.from_dict(loaded_data)
+        return True
 
-        print("\nGame loaded successfully!")
+    def load_game(self):
+        """Loads a saved game and starts playing."""
 
-        self.run()
+        if self.load_saved_state():
+            self.run()
 
     # Ending
 
     def show_ending(self):
         """Displays the game ending."""
 
+        if self.state.ending is None:
+            return
+
         print("\n=============================")
         print("          GAME OVER")
         print("=============================")
 
-        if self.state.ending is not None:
-            print(self.state.ending)
-
+        print(self.state.ending)
         print("Thanks for playing.")
