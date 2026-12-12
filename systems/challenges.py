@@ -78,7 +78,7 @@ def tunnel_security_sweep_challenge(state: GameState) -> Dict[str, Any]:
 
     if choice == 2:
         # Succeeds if player has already visited Computer Lab or Security Office, otherwise risky
-        if "Computer Lab" in state.visited_locations:
+        if "computer_lab" in state.visited_locations:
             log_event(
                 "CHALLENGE_ATTEMPT",
                 "SUCCESS",
