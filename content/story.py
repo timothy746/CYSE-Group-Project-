@@ -308,7 +308,7 @@ def handle_story_interaction(current_scene, choice, inventory):
         talk_to_librarian("1", inventory)
 
     elif current_scene == "security_office":
-        talk_to_guard(choice)
+        talk_to_guard(choice, inventory)
 
     elif current_scene == "professor_office":
         talk_to_professor(choice, inventory)
