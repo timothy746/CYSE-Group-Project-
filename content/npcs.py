@@ -1,16 +1,20 @@
 # Escape the University
 # NPC interactions
 
-def talk_to_guard(choice):
+def talk_to_guard(choice, inventory):
     print("Guard: The security system is down.")
 
     if choice == "1":
         print("The professor has a spare keycard.")
+
+        if "Signal Jammer" not in inventory:
+            inventory.append("Signal Jammer")
+            print("The guard gives you a Signal Jammer!")
+
         return True
     else:
         print("Stay safe and be careful.")
         return False
-
 
 def talk_to_professor(choice, inventory):
     print("Professor: I can help you escape.")
