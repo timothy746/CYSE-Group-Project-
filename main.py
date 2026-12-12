@@ -6,7 +6,7 @@ Run this file from the project folder:
 """
 
 from engine.game_engine import GameEngine
-from security.security import log_event
+from security.security import log_event, prompt_int
 
 
 def title_screen():
@@ -16,11 +16,10 @@ def how_to_play():
     print("\nHow to Play:")
     print("This is a text-based adventure game where you navigate through a university, to, well, you read the title, didn't you?")
     print("During the game, you will be presented with several options to choose from after being informed of the situation you may find yourself in.")
+    print("In-game commands include Inventory, Status, Talk, Save, Load, and Quit. Technically, you can escape the university easily by quitting, but that's no fun.")
     print("The choices you make will influence the outcome of the game, so choose wisely! Talk to people, collect items, solve puzzles! They may hold the key to what you will need next.")
     print("Finally, your goal is escaping the university! No more hints for you. Shoo! Go play the game")
-    answ = input("Enter anything to return to the main menu: ").strip().lower()
-    if len(answ) >= 0 or None:
-        return
+    input("Enter anything to return to the main menu: ").strip().lower()
     
 def main_menu():
     print()
@@ -51,16 +50,16 @@ def load_game():
     print("Not sure why you want to come back to the University you're trying to escape..., but okay. Loading game...")
     print("Loading...")
     engine = GameEngine()
-    gameLoaded = engine.load_game()
+    engine.load_game()
    
     
 def main():
-    log_event("Game Started!")
+    log_event("Game Started!", "INFO", "Title Screen Displayed. Professor Saad, can you give me an A, please?")
     title_screen()
     game_running = True
     while game_running:
         main_menu()
-        choice = get_choice()
+        choice = prompt_int("Enter your choice (1-4): ", 1, 4)
         if choice == 1:
             start_game()
         elif choice == 2:
@@ -71,7 +70,7 @@ def main():
             print("Aw, man! You don't want to escape the university!? Okayyyy, I guess you can leave. \nBut remember, the university is a trap! You can't escape it! Just kidding, you can leave. Bye!")
             game_running = False
 
-    log_event("GAME ENDED!" + "hi Professor Saad")
+    log_event("GAME ENDED!", "INFO", "Player exited the game. hi Professor Saad")
 
 
 if __name__ == '__main__':
