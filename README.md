@@ -66,7 +66,22 @@ Story:
       - Success: The player passes the security sweep and can continue toward the tunnel exit, provided they also have the campus map.
       - Failure: The security system detects the player, and the attempt is recorded in the audit log. The player must try again.
 
-How the Cyber Pack Works:
+How the Cyber Pack Works:## Cyber Pack & Challenges
+
+### Challenges (`systems/challenges.py`)
+* **Computer Lab Lockdown Terminal (`computer_lab_override_challenge`)**
+  * **Where it occurs:** In the Computer Lab (`computer_lab`) when bypassing a locked terminal.
+  * **What the player does:** Decodes a Caesar-shifted (+3) override word (`DFFHVV` -> `ACCESS`) within a limited number of attempts.
+  * **Success vs. Failure:** Succeeding unlocks the terminal lockdown and logs a `SUCCESS` challenge attempt; failing all attempts locks out the terminal and logs a `FAIL` attempt.
+* **Security Sensor Sweep (`tunnel_security_sweep_challenge`)**
+  * **Where it occurs:** Along the security/tunnel route when encountering an automated sensor sweep.
+  * **What the player does:** Chooses how to get past the sensors (using a Signal Jammer, sneaking past using prior Computer Lab intel, or sprinting through).
+  * **Success vs. Failure:** Succeeding lets the player pass undetected and logs `SUCCESS`; failing triggers a security alert and logs `FAIL`.
+
+### Cyber Pack (`security/security.py` & `security/save_load.py`)
+* **Input Validation & Safe Error Handling:** Uses safe input loops and `try`/`except` checks (`prompt_int`, `prompt_optional_int`, `prompt_non_empty`) so invalid inputs (such as letters instead of numbers, blank entries, or out-of-range choices) never crash the game and re-prompt the player cleanly.
+* **Audit Logging (`audit_log.txt`):** Appends a timestamped log line for security-relevant events—including invalid inputs, challenge attempts (`SUCCESS`/`FAIL`), save/load attempts, and game start/end—so all key activity can be audited in `audit_log.txt`.
+* **Save / Load with SHA-256 Tamper Check:** Saves the game state dictionary as JSON alongside a SHA-256 hash of the canonical state data. When loading a save file, it recomputes the SHA-256 hash and compares it to the stored hash—if the file was edited or corrupted, the mismatch is detected, loading is rejected, and a `SAVE_TAMPERED` failure is logged to `audit_log.txt`.
 
 
 MEMBER COUNT: 4
