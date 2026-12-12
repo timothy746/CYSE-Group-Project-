@@ -3,9 +3,9 @@ This will truly be the game of all time
 
 TEAM MEMBERS:
 
-Timothy Spry & Ruchika Edla: Core Engine + Integration
-Vishrutha Malla: Story + Gameplay Systems
-Hakar Sindi: Challenges + Cybersecurity
+- Timothy Spry & Ruchika Edla: Core Engine + Integration
+- Vishrutha Malla: Story + Gameplay Systems
+- Hakar Sindi: Challenges + Cybersecurity
 
 How to run the code:
  Make sure that the files are set up in this way, then run main.py:
