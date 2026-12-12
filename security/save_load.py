@@ -3,69 +3,40 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from engine.state import GameState
 from security.security import log_event
 
 DEFAULT_SAVE_PATH = Path("savegame.json")
 
 
-def _state_to_dict(state: GameState) -> Dict[str, Any]:
-    """Convert a GameState instance into a JSON-serializable dictionary."""
-    data: Dict[str, Any] = {
-        "player_name": state.player_name,
-        "current_location": state.current_location,
-        "visited_locations": list(state.visited_locations),
-        "running": bool(state.running),
-        "ending": state.ending,
-    }
-    # Include optional attributes if added by teammates later
-    for attr in ("inventory", "flags", "health"):
-        if hasattr(state, attr):
-            data[attr] = getattr(state, attr)
-    return data
-
-
-def _dict_to_state(data: Dict[str, Any]) -> GameState:
-    """Reconstruct a GameState instance from validated save data."""
-    loaded = GameState(player_name=str(data.get("player_name", "Player")))
-    loaded.current_location = str(data.get("current_location", "University Library"))
-    visited = data.get("visited_locations", [loaded.current_location])
-    loaded.visited_locations = list(visited) if isinstance(visited, list) else [loaded.current_location]
-    loaded.running = bool(data.get("running", True))
-    loaded.ending = data.get("ending", None)
-
-    for attr in ("inventory", "flags", "health"):
-        if attr in data:
-            setattr(loaded, attr, data[attr])
-    return loaded
-
-
-def _compute_hash(payload: Dict[str, Any]) -> str:
-    """Compute a deterministic SHA-256 digest over canonical JSON."""
-    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+def _compute_hash(state_dict: Dict[str, Any]) -> str:
+    """Compute a deterministic SHA-256 hex digest over canonical JSON state."""
+    canonical = json.dumps(state_dict, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(canonical).hexdigest()
 
 
-def save_game(state: GameState, filepath: Path = DEFAULT_SAVE_PATH) -> bool:
-    """Save GameState and its SHA-256 integrity hash to disk."""
+def save_game(state: Dict[str, Any], filepath: Path = DEFAULT_SAVE_PATH) -> bool:
+    """Save a game state dictionary along with a SHA-256 integrity hash."""
+    if not isinstance(state, dict):
+        log_event("SAVE_ATTEMPT", "FAIL", f"File={filepath.name} Reason=INVALID_STATE_TYPE")
+        return False
+
     try:
-        state_dict = _state_to_dict(state)
         wrapper = {
-            "state": state_dict,
-            "sha256": _compute_hash(state_dict),
+            "state": state,
+            "sha256": _compute_hash(state),
         }
         filepath.write_text(json.dumps(wrapper, indent=2), encoding="utf-8")
-        log_event("SAVE_ATTEMPT", "SUCCESS", f"File={filepath.name} Location={state.current_location}")
+        log_event("SAVE_ATTEMPT", "SUCCESS", f"File={filepath.name}")
         return True
-    except (OSError, TypeError, AttributeError) as exc:
+    except (OSError, TypeError) as exc:
         log_event("SAVE_ATTEMPT", "FAIL", f"File={filepath.name} Error={type(exc).__name__}")
         return False
 
 
-def load_game(filepath: Path = DEFAULT_SAVE_PATH) -> Tuple[Optional[GameState], str]:
+def load_game(filepath: Path = DEFAULT_SAVE_PATH) -> Tuple[Optional[Dict[str, Any]], str]:
     """
-    Load GameState and verify its SHA-256 hash.
-    Returns (GameState_or_None, message).
+    Load a game state dictionary and verify its SHA-256 hash.
+    Returns (state_dict_or_None, status_message).
     """
     if not filepath.exists():
         log_event("LOAD_ATTEMPT", "FAIL", f"File={filepath.name} Reason=FILE_NOT_FOUND")
@@ -88,10 +59,9 @@ def load_game(filepath: Path = DEFAULT_SAVE_PATH) -> Tuple[Optional[GameState], 
             log_event("LOAD_ATTEMPT", "FAIL", f"File={filepath.name} Reason=SAVE_TAMPERED")
             return None, "Tamper detected! Save file hash does not match."
 
-        restored_state = _dict_to_state(state_dict)
-        log_event("LOAD_ATTEMPT", "SUCCESS", f"File={filepath.name} Location={restored_state.current_location}")
-        return restored_state, "Game loaded successfully."
+        log_event("LOAD_ATTEMPT", "SUCCESS", f"File={filepath.name}")
+        return state_dict, "Game loaded successfully."
 
-    except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+    except (OSError, json.JSONDecodeError, TypeError, ValueError) as exc:
         log_event("LOAD_ATTEMPT", "FAIL", f"File={filepath.name} Reason=SAVE_TAMPERED Error={type(exc).__name__}")
         return None, "Save file could not be loaded (corrupted or tampered)."
