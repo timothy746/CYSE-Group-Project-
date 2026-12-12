@@ -1,51 +1,82 @@
 
 class GameState:
 
-    def __init__(self):
-        self.player_name = None
-        self.current_location = "University Library"
-        self.visited_locations = ["University Library"]
+    def __init__(self, player_name=None):
+        self.player_name = player_name
+        self.current_scene = "library"
+        self.inventory = []
+
+        self.flags = {
+            "password_solved": False,
+            "navigation_solved": False
+        }
+
         self.running = True
         self.ending = None
 
-    def to_dict(self):
-        #Converts the current game state into a dictionary.
+        # Used by the existing save/load module.
+        self.visited_locations = ["library"]
 
+    # Compatibility with Hakar's saveload.py
+
+    @property
+    def current_location(self):
+        return self.current_scene
+
+    @current_location.setter
+    def current_location(self, location):
+        self.current_scene = location
+
+        if location not in self.visited_locations:
+            self.visited_locations.append(location)
+
+    # Saving and Loading State
+
+    def to_dict(self):
         return {
             "player_name": self.player_name,
-            "current_location": self.current_location,
+            "current_scene": self.current_scene,
+            "inventory": self.inventory,
+            "flags": self.flags,
+            "running": self.running,
+            "ending": self.ending,
             "visited_locations": self.visited_locations
         }
 
     def from_dict(self, data):
-        #Restores the game state from saved information.
+        self.player_name = data.get("player_name")
 
-        self.player_name = data["player_name"]
-        self.current_location = data["current_location"]
-        self.visited_locations = data["visited_locations"]
-
-        self.running = True
-        self.ending = None
-
-    def get_status(self):
-        #Returns information about the player's progress.
-
-        return (
-            f"Player: {self.player_name}\n"
-            f"Location: {self.current_location}\n"
-            f"Visited: {', '.join(self.visited_locations)}"
+        self.current_scene = data.get(
+            "current_scene",
+            data.get("current_location", "library")
         )
 
-    def move_to(self, destination):
-        #Changes the player's current location.
+        self.inventory = data.get("inventory", [])
 
-        self.current_location = destination
+        self.flags = data.get("flags", {
+            "password_solved": False,
+            "navigation_solved": False
+        })
 
-        if destination not in self.visited_locations:
-            self.visited_locations.append(destination)
+        self.running = data.get("running", True)
+        self.ending = data.get("ending", None)
+
+        self.visited_locations = data.get(
+            "visited_locations",
+            [self.current_scene]
+        )
+
+    # Player Status
+
+    def get_status(self):
+        return (
+            f"Player: {self.player_name}\n"
+            f"Current Scene: {self.current_scene}\n"
+            f"Inventory: {', '.join(self.inventory)}"
+        )
+
+    # Ending
 
     def finish(self, ending):
-        #Ends the current game.
-
         self.ending = ending
         self.running = False
