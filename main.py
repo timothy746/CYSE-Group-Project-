@@ -6,7 +6,7 @@ Run this file from the project folder:
 """
 
 from engine.game_engine import GameEngine
-from security.security import SecuritySystem
+from security.security import log_event
 
 
 def title_screen():
@@ -55,7 +55,7 @@ def load_game():
    
     
 def main():
-    log_event("University Escape Game Started")
+    log_event("Game Started!")
     title_screen()
     game_running = True
     while game_running:
@@ -71,7 +71,7 @@ def main():
             print("Aw, man! You don't want to escape the university!? Okayyyy, I guess you can leave. \nBut remember, the university is a trap! You can't escape it! Just kidding, you can leave. Bye!")
             game_running = False
 
-        log_event(f"University Escape Game Ended. Save the data or not, it's your choice. You can always come back to the university if you want to. But remember, the university is a trap! You can't escape it! Just kidding, you can leave. Bye!")
+    log_event("GAME ENDED!" + "hi Professor Saad")
 
 
 if __name__ == '__main__':
