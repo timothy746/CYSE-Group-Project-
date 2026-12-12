@@ -10,7 +10,10 @@ from content.story import (
     is_ending,
     handle_story_interaction
 )
-from pathlib import Path
+
+from systems.inventory import show_inventory as display_inventory
+from systems.challenges import computer_lab_override_challenge
+
 from security.save_load import (
     save_game as secure_save_game,
     load_game as secure_load_game
@@ -23,7 +26,9 @@ class GameEngine:
         self.state = GameState()
 
         # Keep the save file in the main project folder.
-        self.save_file = Path(__file__).resolve().parent.parent / "savegame.json"
+        self.save_file = (
+            Path(__file__).resolve().parent.parent / "savegame.json"
+        )
 
         if loaded_data is not None:
             self.state.from_dict(loaded_data)
@@ -48,6 +53,7 @@ class GameEngine:
 
             current_scene = self.state.current_scene
 
+            # Check whether the scene exists.
             if current_scene not in story:
                 print("Error: The current story scene does not exist.")
                 self.state.finish("The game could not continue.")
@@ -55,7 +61,7 @@ class GameEngine:
 
             scene = story[current_scene]
 
-            # Check for an ending before displaying the scene.
+            # Check for an ending.
             if is_ending(current_scene):
                 self.state.finish(scene["description"])
                 break
@@ -108,12 +114,12 @@ class GameEngine:
                 print("Invalid choice. Please try again.")
                 continue
 
-            # Run the password challenge.
+            # Run the computer lab challenge.
             if current_scene == "password_challenge":
                 if player_choice == "1":
                     self.password_challenge()
 
-            # Run the navigation challenge.
+            # Run the tunnel navigation challenge.
             elif current_scene == "tunnel_challenge":
                 if player_choice == "1":
                     self.navigation_challenge()
@@ -128,7 +134,7 @@ class GameEngine:
 
             self.state.current_scene = next_scene
 
-            # Keep track of the scenes visited.
+            # Keep track of visited scenes.
             if next_scene not in self.state.visited_locations:
                 self.state.visited_locations.append(next_scene)
 
@@ -141,7 +147,7 @@ class GameEngine:
 
         npc_options = {
             "library": [
-                "Ask the librarian for help",
+                "Ask the librarian for a campus map",
                 "Leave the conversation"
             ],
             "security_office": [
@@ -149,7 +155,7 @@ class GameEngine:
                 "Leave the conversation"
             ],
             "professor_office": [
-                "Go to the emergency exit",
+                "Ask the professor for a keycard",
                 "Leave the conversation"
             ],
             "computer_lab": [
@@ -175,12 +181,15 @@ class GameEngine:
 
         npc_choice = input("Enter your choice: ").strip()
 
-        if npc_choice in ["1", "2"]:
+        if npc_choice == "1":
             handle_story_interaction(
-            current_scene,
-            npc_choice,
-            self.state.inventory
-        )
+                current_scene,
+                npc_choice,
+                self.state.inventory
+            )
+
+        elif npc_choice == "2":
+            print("You leave the conversation.")
 
         else:
             print("Invalid choice. No interaction took place.")
@@ -203,28 +212,20 @@ class GameEngine:
         """Displays the player's collected items."""
 
         print("\nYOUR INVENTORY")
-
-        if len(self.state.inventory) == 0:
-            print("Your inventory is empty.")
-        else:
-            for item in self.state.inventory:
-                print("- " + item)
+        display_inventory(self.state.inventory)
 
     # Challenges
 
     def password_challenge(self):
-        """Runs the password puzzle."""
+        """Runs the computer lab password challenge."""
 
-        print("\nPASSWORD CHALLENGE")
-        print("Hint: What is 2 + 2?")
+        result = computer_lab_override_challenge(self.state)
 
-        answer = input("Enter the password: ").strip()
-
-        if answer == "4":
-            print("Correct! The password puzzle is solved.")
+        if result["passed"]:
+            print("The computer lab challenge has been completed!")
             self.state.flags["password_solved"] = True
         else:
-            print("Incorrect password. Try again later.")
+            print("The password challenge was not completed.")
 
     def navigation_challenge(self):
         """Runs the tunnel navigation puzzle."""
@@ -240,13 +241,15 @@ class GameEngine:
         else:
             print("Incorrect direction. Try again later.")
 
-
     # Saving System
 
     def save_game(self):
         """Saves the current game state."""
 
-        if secure_save_game(self.state.to_dict(), self.save_file):
+        if secure_save_game(
+            self.state.to_dict(),
+            self.save_file
+        ):
             print("Game saved successfully!")
         else:
             print("Unable to save the game.")
@@ -265,11 +268,13 @@ class GameEngine:
 
         self.state.from_dict(loaded_data)
         return True
+
     def load_game(self):
         """Loads a saved game and starts playing."""
 
         if self.load_saved_state():
             self.run()
+
     # Ending
 
     def show_ending(self):
