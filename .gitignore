@@ -3,3 +3,7 @@ savegame.txt
 savegame.json
 audit_log.txt
 .DS_Store
+
+#Python Cache
+__pycache__/
+*.pyc
