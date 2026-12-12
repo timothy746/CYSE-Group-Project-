@@ -50,6 +50,7 @@ Story:
     - Flashlight: Helps the player navigate the dark underground tunnel.
     - Campus Map: Required to successfully navigate the underground tunnel challenge.
     - Emergency Key: Intended to unlock the blocked exit at the end of the underground tunnel.
+    - Signal Jammer: Intended to trick the sensors and get past them at the start of the underground tunnel.
   - Challenges
     1. Computer Lab Password Challenge
       -  Location: Computer Lab / Password Challenge.
